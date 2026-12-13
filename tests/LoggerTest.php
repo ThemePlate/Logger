@@ -88,6 +88,5 @@ final class LoggerTest extends TestCase {
 
 		$this->assertInstanceOf( BaseLogger::class, $channel );
 		$this->assertSame( $channel, $logger->channel( $name ) );
-		$this->assertSame( $channel, $logger->channel( $name ) );
 	}
 }
