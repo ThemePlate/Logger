@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
 use Monolog\Logger as BaseLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ThemePlate\Logger;
@@ -88,5 +90,98 @@ final class LoggerTest extends TestCase {
 
 		$this->assertInstanceOf( BaseLogger::class, $channel );
 		$this->assertSame( $channel, $logger->channel( $name ) );
+	}
+
+	/** @return array<string, array{bool, array<int|string, mixed>, array<int|string, mixed>, bool}> */
+	public static function for_context_is_logged_without_only_the_wp_marker(): array {
+		return array(
+			'list on context-enabled channel'           => array( true, array( 'first', 'second' ), array( 'first', 'second' ), true ),
+			'key 0 and string key on context-enabled channel' => array(
+				true,
+				array(
+					0   => 'x',
+					'k' => 'v',
+				),
+				array(
+					0   => 'x',
+					'k' => 'v',
+				),
+				true,
+			),
+			'string keys on context-enabled channel'    => array(
+				true,
+				array(
+					'a' => 1,
+					'b' => 2,
+				),
+				array(
+					'a' => 1,
+					'b' => 2,
+				),
+				true,
+			),
+			'wp key marker on context-disabled channel' => array(
+				false,
+				array(
+					'wp' => true,
+					'a'  => 1,
+				),
+				array( 'a' => 1 ),
+				true,
+			),
+			'wp value marker at key 1 on context-disabled channel' => array( false, array( 'first', 'wp' ), array( 'first' ), true ),
+			'wp value marker at key 0 on context-enabled channel' => array( true, array( 'wp', 'first' ), array( 1 => 'first' ), true ),
+			'wp value under string key on context-enabled channel' => array(
+				true,
+				array(
+					'platform' => 'wp',
+					'a'        => 1,
+				),
+				array(
+					'platform' => 'wp',
+					'a'        => 1,
+				),
+				true,
+			),
+			'wp value under string key on context-disabled channel' => array(
+				false,
+				array(
+					'platform' => 'wp',
+					'a'        => 1,
+				),
+				array(
+					'platform' => 'wp',
+					'a'        => 1,
+				),
+				false,
+			),
+			'wp key marker wins over wp value on context-disabled channel' => array(
+				false,
+				array(
+					'wp' => true,
+					'x'  => 'wp',
+				),
+				array( 'x' => 'wp' ),
+				true,
+			),
+		);
+	}
+
+	/**
+	 * @param array<int|string, mixed> $context
+	 * @param array<int|string, mixed> $expected
+	 */
+	#[DataProvider( 'for_context_is_logged_without_only_the_wp_marker' )]
+	public function test_context_is_logged_without_only_the_wp_marker( bool $channel_context, array $context, array $expected, bool $has_extra ): void {
+		$handler = new TestHandler( Level::Debug, false );
+		$channel = ( new Logger() )->channel( 'test', $channel_context );
+
+		$channel->pushHandler( $handler );
+		$channel->info( 'message', $context );
+
+		$record = $handler->getRecords()[0];
+
+		$this->assertSame( $expected, $record->context );
+		$this->assertSame( $has_extra ? array( 'doing_cron', 'doing_ajax', 'is_admin' ) : array(), array_keys( $record->extra ) );
 	}
 }
