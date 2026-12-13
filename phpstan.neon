@@ -12,3 +12,6 @@ parameters:
     -
       identifier: booleanAnd.rightAlwaysTrue
       path: %currentWorkingDirectory%/src/Processor.php
+    -
+      identifier: phpstanWP.wpConstant.fetch
+      path: %currentWorkingDirectory%/src/Processor.php
