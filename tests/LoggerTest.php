@@ -11,7 +11,6 @@ namespace Tests;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger as BaseLogger;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ThemePlate\Logger;
 use PHPUnit\Framework\TestCase;
 
@@ -34,7 +33,9 @@ final class LoggerTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'for_path_is_correctly_slashed_even_if_wrongly_supplied' )]
+	/**
+	 * @dataProvider for_path_is_correctly_slashed_even_if_wrongly_supplied
+	 */
 	public function test_path_is_correctly_slashed_even_if_wrongly_supplied( int $slashed_folder_name, bool $trailing_slashed_base_path = false ): void {
 		$folder_name = 'mylogs';
 		$base_path   = 'path/to/save';
@@ -66,7 +67,9 @@ final class LoggerTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'for_path_empty_strings' )]
+	/**
+	 * @dataProvider for_path_empty_strings
+	 */
 	public function test_path_empty_strings( string $folder_name, ?string $base_path, string $expected ): void {
 		$logger = null === $base_path ? new Logger( $folder_name ) : new Logger( $folder_name, $base_path );
 
@@ -82,7 +85,9 @@ final class LoggerTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'for_every_channel_instances_are_cached' )]
+	/**
+	 * @dataProvider for_every_channel_instances_are_cached
+	 */
 	public function test_every_channel_instances_are_cached( string $name ): void {
 		$logger = new Logger();
 
@@ -170,8 +175,9 @@ final class LoggerTest extends TestCase {
 	/**
 	 * @param array<int|string, mixed> $context
 	 * @param array<int|string, mixed> $expected
+	 *
+	 * @dataProvider for_context_is_logged_without_only_the_wp_marker
 	 */
-	#[DataProvider( 'for_context_is_logged_without_only_the_wp_marker' )]
 	public function test_context_is_logged_without_only_the_wp_marker( bool $channel_context, array $context, array $expected, bool $has_extra ): void {
 		$handler = new TestHandler( Level::Debug, false );
 		$channel = ( new Logger() )->channel( 'test', $channel_context );
