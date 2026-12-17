@@ -20,7 +20,7 @@ class Processor implements ProcessorInterface {
 
 		$rec_arr = $record->toArray();
 		$context = $rec_arr['context'];
-		$forced  = array_key_exists( 'wp', $context ) ? 'wp' : array_search( 'wp', array_filter( $context, 'is_int', ARRAY_FILTER_USE_KEY ), true );
+		$forced  = array_key_exists( 'wp', $context ) ? 'wp' : array_search( 'wp', array_filter( $context, is_int( ... ), ARRAY_FILTER_USE_KEY ), true );
 
 		if ( $this->context || false !== $forced ) {
 			$extra = array_merge(
